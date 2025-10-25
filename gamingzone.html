@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gaming Zone - O melhor portal de jogos para PC em Portugal">
+    <meta name="author" content="Martim Correia">
+    <title>Gaming Zone - Portal de Jogos para PC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8338ec;
+            --secondary: #ff006e;
+            --accent: #3a86ff;
+            --dark: #0f0c29;
+            --darker: #16213e;
+            --text: #ffffff;
+            --text-secondary: #b8b8d1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark), #302b63, #24243e);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* AUTH SCREEN */
+        .auth-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, var(--dark), #302b63, #24243e);
+        }
+
+        .auth-screen.hidden {
+            display: none;
+        }
+
+        .auth-container {
+            background: linear-gradient(135deg, #1a1a2e, var(--darker));
+            padding: 3rem;
+            border-radius: 25px;
+            max-width: 500px;
+            width: 100%;
+            border: 2px solid rgba(131, 56, 236, 0.4);
+            animation: slideUp 0.5s;
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-logo p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .auth-form-container {
+            position: relative;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            padding: 1.2rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid rgba(131, 56, 236, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--secondary), var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            position: relative;
+            padding: 0.5rem 0;
+            cursor: pointer;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .user-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-name {
+            color: var(--text);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .logout-btn {
+            padding: 0.7rem 1.5rem;
+            border: 2px solid var(--secondary);
+            border-radius: 30px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 7rem 5% 5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease-out;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .cta-btn {
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cta-btn.primary {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            color: var(--text);
+        }
+
+        .cta-btn.primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(131, 56, 236, 0.6);
+        }
+
+        .cta-btn.secondary {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--text);
+        }
+
+        .cta-btn.secondary:hover {
+            background: rgba(131, 56, 236, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .search-section {
+            max-width: 1600px;
+            margin: 3rem auto;
+            padding: 0 5%;
+        }
+
+        .search-bar {
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 1.2rem 4rem 1.2rem 1.8rem;
+            border: 2px solid rgba(131, 56, 236, 0.4);
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 30px rgba(131, 56, 236, 0.3);
+        }
+
+        .search-bar button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .search-bar button:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 5px 20px rgba(131, 56, 236, 0.5);
+        }
+
+        .categories {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 4rem;
+        }
+
+        .category-btn {
+            padding: 1rem 2rem;
+            border: 2px solid rgba(131, 56, 236, 0.4);
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(131, 56, 236, 0.4);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 5% 5rem;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 25px;
+            overflow: hidden;
+            transition: all 0.4s;
+            cursor: pointer;
+            border: 2px solid rgba(131, 56, 236, 0.2);
+        }
+
+        .game-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--primary);
+            box-shadow: 0 25px 50px rgba(131, 56, 236, 0.4);
+        }
+
+        .game-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, rgba(255,0,110,0.4), rgba(131,56,236,0.4));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .game-card:hover .game-image::after {
+            opacity: 1;
+        }
+
+        .game-info {
+            padding: 2rem;
+        }
+
+        .game-title {
+            font-size: 1.6rem;
+            margin-bottom: 0.8rem;
+            color: var(--text);
+            font-weight: bold;
+        }
+
+        .game-genre {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .game-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .game-rating {
+            display: flex;
+            gap: 0.4rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .star {
+            color: #ffd700;
+        }
+
+        .view-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border: none;
+            border-radius: 15px;
+            color: var(--text);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(131, 56, 236, 0.6);
+        }
+
+        .game-details {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 5% 5rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--primary);
+            border-radius: 25px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: rgba(131, 56, 236, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .game-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        .game-showcase {
+            position: relative;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            margin-bottom: 1rem;
+            border: 2px solid rgba(131, 56, 236, 0.3);
+        }
+
+        .thumbnail-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .thumbnail {
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid rgba(131, 56, 236, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .thumbnail:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .game-details-info h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .game-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+
+        .game-details-info p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 1.2rem;
+            border-radius: 15px;
+            border: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            color: var(--text);
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(131, 56, 236, 0.5);
+        }
+
+        .action-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border: 2px solid var(--primary);
+        }
+
+        .action-btn.secondary:hover {
+            background: rgba(131, 56, 236, 0.2);
+        }
+
+        .action-btn.favorited {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            border-color: #e74c3c;
+        }
+
+        .info-sections {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 2px solid rgba(131, 56, 236, 0.2);
+        }
+
+        .info-card h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .info-card h3 {
+            font-size: 1.3rem;
+            margin: 1.5rem 0 0.8rem;
+            color: var(--primary);
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(131, 56, 236, 0.2);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-card li:last-child {
+            border-bottom: none;
+        }
+
+        .requirement-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .req-column h4 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .req-item {
+            margin-bottom: 1rem;
+        }
+
+        .req-label {
+            color: var(--text);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .req-value {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .reviews-section {
+            margin-top: 3rem;
+        }
+
+        .review-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(131, 56, 236, 0.2);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .review-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .review-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .contact-container {
+            max-width: 900px;
+            margin: 4rem auto;
+            padding: 0 5% 5rem;
+        }
+
+        .contact-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .contact-header h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .contact-header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 3rem;
+            border-radius: 25px;
+            border: 2px solid rgba(131, 56, 236, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1.2rem;
+            border: 2px solid rgba(131, 56, 236, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(131, 56, 236, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.3rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border: none;
+            border-radius: 15px;
+            color: var(--text);
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 35px rgba(131, 56, 236, 0.6);
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .info-contact-card {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid rgba(131, 56, 236, 0.2);
+            transition: all 0.3s;
+        }
+
+        .info-contact-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 35px rgba(131, 56, 236, 0.3);
+        }
+
+        .info-contact-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-contact-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .info-contact-card p {
+            color: var(--text-secondary);
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            padding: 1.5rem 2.5rem;
+            border-radius: 20px;
+            color: var(--text);
+            font-weight: 600;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.4s ease;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            font-size: 1.05rem;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+        }
+
+        .notification.error {
+            background: linear-gradient(45deg, var(--secondary), #d63031);
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 3rem 5%;
+            margin-top: 5rem;
+            border-top: 2px solid rgba(131, 56, 236, 0.3);
+        }
+
+        .footer-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-content p {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .creator {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(131, 56, 236, 0.2);
+        }
+
+        .creator p {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .switch-form {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+
+        .switch-form a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .switch-form a:hover {
+            color: var(--secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+        }
+
+        .empty-state h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 968px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 2rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .categories {
+                gap: 0.8rem;
+            }
+
+            .category-btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.95rem;
+            }
+
+            .game-header {
+                grid-template-columns: 1fr;
+            }
+
+            .info-sections {
+                grid-template-columns: 1fr;
+            }
+
+            .requirement-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .auth-container {
+                padding: 2rem;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-details-info h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- AUTH SCREEN -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <h1>🎮 Gaming Zone</h1>
+                <p>Bem-vindo ao melhor portal de jogos</p>
+            </div>
+
+            <div class="auth-form-container">
+                <!-- LOGIN FORM -->
+                <form class="auth-form active" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required placeholder="seuemail@exemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Palavra-passe</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••">
+                    </div>
+                    <button type="button" class="submit-btn" onclick="handleLogin()">Entrar</button>
+                    <div class="switch-form">
+                        Não tem uma conta? <a onclick="switchForm('register')">Registar-se</a>
+                    </div>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label for="registerName">Nome</label>
+                        <input type="text" id="registerName" required placeholder="O seu nome">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required placeholder="seuemail@exemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Palavra-passe</label>
+                        <input type="password" id="registerPassword" required placeholder="••••••••" minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmar Palavra-passe</label>
+                        <input type="password" id="confirmPassword" required placeholder="••••••••" minlength="6">
+                    </div>
+                    <button type="button" class="submit-btn" onclick="handleRegister()">Criar Conta</button>
+                    <div class="switch-form">
+                        Já tem uma conta? <a onclick="switchForm('login')">Entrar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content" id="mainContent">
+        <header>
+            <nav>
+                <div class="logo" onclick="showPage('home')">🎮 Gaming Zone</div>
+                <ul class="nav-links">
+                    <li><a onclick="showPage('home')" class="nav-link active" data-page="home">Início</a></li>
+                    <li><a onclick="showPage('games')" class="nav-link" data-page="games">Jogos</a></li>
+                    <li><a onclick="showPage('favorites')" class="nav-link" data-page="favorites">Favoritos</a></li>
+                    <li><a onclick="showPage('contact')" class="nav-link" data-page="contact">Contacto</a></li>
+                </ul>
+                <div class="user-section">
+                    <div class="user-profile" id="userProfile">
+                        <span class="user-name" id="userName"></span>
+                        <button class="logout-btn" onclick="logout()">Sair</button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- HOME PAGE -->
+        <div id="homePage" class="page-content active">
+            <section class="hero">
+                <h1>Bem-vindo ao Gaming Zone</h1>
+                <p>Descubra os melhores jogos para PC, análises detalhadas e uma comunidade apaixonada por gaming</p>
+                <div class="cta-buttons">
+                    <button class="cta-btn primary" onclick="showPage('games')">Explorar Jogos</button>
+                    <button class="cta-btn secondary" onclick="showPage('contact')">Contactar-nos</button>
+                </div>
+            </section>
+
+            <section class="search-section">
+                <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 2rem; background: linear-gradient(45deg, #ff006e, #8338ec); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Jogos em Destaque</h2>
+                <div class="games-grid" id="featuredGames"></div>
+            </section>
+        </div>
+
+        <!-- GAMES PAGE -->
+        <div id="gamesPage" class="page-content">
+            <section class="hero" style="padding: 4rem 5% 3rem;">
+                <h1 style="font-size: 3.5rem;">Biblioteca de Jogos</h1>
+                <p>Explore a nossa vasta coleção de jogos para PC</p>
+            </section>
+
+            <section class="search-section">
+                <div class="search-bar">
+                    <input type="text" placeholder="Pesquisar jogos..." id="searchInput">
+                    <button onclick="searchGames()">🔍 Pesquisar</button>
+                </div>
+
+                <div class="categories">
+                    <button class="category-btn active" onclick="filterGames('all')">Todos</button>
+                    <button class="category-btn" onclick="filterGames('acao')">Ação</button>
+                    <button class="category-btn" onclick="filterGames('aventura')">Aventura</button>
+                    <button class="category-btn" onclick="filterGames('estrategia')">Estratégia</button>
+                    <button class="category-btn" onclick="filterGames('rpg')">RPG</button>
+                    <button class="category-btn" onclick="filterGames('desporto')">Desportos</button>
+                    <button class="category-btn" onclick="filterGames('corrida')">Corrida</button>
+                    <button class="category-btn" onclick="filterGames('puzzle')">Puzzle</button>
+                </div>
+
+                <div class="games-grid" id="gamesGrid"></div>
+            </section>
+        </div>
+
+        <!-- FAVORITES PAGE -->
+        <div id="favoritesPage" class="page-content">
+            <section class="hero" style="padding: 4rem 5% 3rem;">
+                <h1 style="font-size: 3.5rem;">Meus Favoritos</h1>
+                <p>Todos os jogos que você adicionou aos favoritos</p>
+            </section>
+
+            <section class="search-section">
+                <div class="games-grid" id="favoritesGrid"></div>
+            </section>
+        </div>
+
+        <!-- GAME DETAILS PAGE -->
+        <div id="gameDetailsPage" class="page-content">
+            <div class="game-details" id="gameDetailsContent"></div>
+        </div>
+
+        <!-- CONTACT PAGE -->
+        <div id="contactPage" class="page-content">
+            <div class="contact-container">
+                <div class="contact-header">
+                    <h1>Entre em Contacto</h1>
+                    <p>Tem alguma questão ou sugestão? Adoramos ouvir a comunidade!</p>
+                </div>
+
+                <form class="contact-form" onsubmit="handleContactForm(event)">
+                    <div class="form-group">
+                        <label for="contactName">Nome Completo</label>
+                        <input type="text" id="contactName" required placeholder="O seu nome">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Email</label>
+                        <input type="email" id="contactEmail" required placeholder="seuemail@exemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactSubject">Assunto</label>
+                        <input type="text" id="contactSubject" required placeholder="Assunto da mensagem">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactMessage">Mensagem</label>
+                        <textarea id="contactMessage" required placeholder="Escreva a sua mensagem aqui..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Enviar Mensagem</button>
+                </form>
+
+                <div class="contact-info">
+                    <div class="info-contact-card">
+                        <div class="icon">📧</div>
+                        <h3>Email</h3>
+                        <p>cmartim701@gmail.com</p>
+                    </div>
+                    <div class="info-contact-card">
+                        <div class="icon">📱</div>
+                        <h3>Telefone</h3>
+                        <p>+351 912 221 214</p>
+                    </div>
+                    <div class="info-contact-card">
+                        <div class="icon">📍</div>
+                        <h3>Localização</h3>
+                        <p>Lisboa, Portugal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <p>&copy; 2025 Gaming Zone - Todos os direitos reservados</p>
+                <p>O melhor portal de jogos para PC de Portugal</p>
+                <div class="creator">
+                    <p>✨ Criado por Martim Correia ✨</p>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">Projeto de PAP - Curso Técnico de Multimédia</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const games = [
+            {
+                id: 1,
+                title: "Cyberpunk 2077",
+                genre: "RPG/Ação",
+                category: "rpg",
+                description: "Explore Night City, uma megalópole obcecada por poder, glamour e modificações corporais.",
+                fullDescription: "Cyberpunk 2077 é um RPG de ação e aventura em mundo aberto que se passa em Night City, uma megalópole obsessiva por poder, glamour e modificação corporal. Você joga como V, um mercenário fora-da-lei em busca de um implante único que é a chave para a imortalidade.",
+                rating: 5,
+                icon: "🌆",
+                developer: "CD Projekt Red",
+                publisher: "CD Projekt",
+                releaseDate: "2020",
+                platforms: "PC, PlayStation, Xbox",
+                buyLink: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/",
+                reqMinimo: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i5-6600K ou AMD Ryzen 5 1600",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 1050 Ti ou AMD Radeon RX 570",
+                    armazenamento: "100 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11 64-bit",
+                    processador: "Intel Core i7-6700 ou AMD Ryzen 7 2700X",
+                    memoria: "16 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 1660 ou AMD Radeon RX 5600 XT",
+                    armazenamento: "100 GB SSD"
+                },
+                caracteristicas: [
+                    "Mais de 19.000 jogadores licenciados",
+                    "Tecnologia HyperMotionV",
+                    "Ultimate Team renovado",
+                    "Modo Carreira aprimorado",
+                    "Jogabilidade realista e fluida"
+                ]
+            },
+            {
+                id: 12,
+                title: "Age of Empires IV",
+                genre: "Estratégia",
+                category: "estrategia",
+                description: "Construa impérios, lidere civilizações e domine através dos séculos.",
+                fullDescription: "Age of Empires IV convida-o para fazer uma viagem ao longo de gerações na forma de um jogo de estratégia em tempo real (RTS) onde guiará uma das 8 civilizações históricas desde a Idade das Trevas até a era moderna.",
+                rating: 4,
+                icon: "🏰",
+                developer: "Relic Entertainment",
+                publisher: "Xbox Game Studios",
+                releaseDate: "2021",
+                platforms: "PC, Xbox",
+                buyLink: "https://store.steampowered.com/app/1466860/Age_of_Empires_IV/",
+                reqMinimo: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i5-6300U ou AMD Ryzen 5 2400G",
+                    memoria: "8 GB RAM",
+                    grafica: "Intel HD 520 ou AMD Radeon RX Vega 11",
+                    armazenamento: "50 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11 64-bit",
+                    processador: "Intel Core i5-8400 ou AMD Ryzen 5 2600",
+                    memoria: "16 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 970 ou AMD Radeon RX 570",
+                    armazenamento: "50 GB SSD"
+                },
+                caracteristicas: [
+                    "8 civilizações únicas",
+                    "Campanhas históricas detalhadas",
+                    "Multiplayer competitivo",
+                    "Gráficos 4K modernizados",
+                    "Mecânicas RTS clássicas aprimoradas"
+                ]
+            },
+            {
+                id: 13,
+                title: "Portal 2",
+                genre: "Puzzle",
+                category: "puzzle",
+                description: "Resolva puzzles complexos com portais numa aventura cheia de humor.",
+                fullDescription: "Portal 2 baseia-se nos elementos inovadores de ação de quebra-cabeças que o Portal ganhou diversos prémios. Com um modo de campanha para um jogador e um modo cooperativo para dois jogadores, Portal 2 apresenta dezenas de áreas de quebra-cabeças.",
+                rating: 5,
+                icon: "🌀",
+                developer: "Valve",
+                publisher: "Valve",
+                releaseDate: "2011",
+                platforms: "PC, PlayStation, Xbox",
+                buyLink: "https://store.steampowered.com/app/620/Portal_2/",
+                reqMinimo: {
+                    so: "Windows 7/8/10",
+                    processador: "3.0 GHz P4, Dual Core 2.0",
+                    memoria: "2 GB RAM",
+                    grafica: "NVIDIA GeForce 7600 ou ATI Radeon X1600",
+                    armazenamento: "8 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10",
+                    processador: "Intel Core 2 Duo ou AMD Athlon 64 X2",
+                    memoria: "4 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 280 ou ATI Radeon HD 5850",
+                    armazenamento: "8 GB SSD"
+                },
+                caracteristicas: [
+                    "Puzzles inventivos e desafiantes",
+                    "Humor inteligente e escrita brilhante",
+                    "Modo cooperativo para 2 jogadores",
+                    "Física avançada",
+                    "História cativante"
+                ]
+            },
+            {
+                id: 14,
+                title: "Stray",
+                genre: "Aventura",
+                category: "aventura",
+                description: "Explore uma cidade cyberpunk decadente como um gato de rua.",
+                fullDescription: "Perdido, sozinho e separado da família, um gato vadio deve desvendar um antigo mistério para escapar de uma cidade cibernética há muito esquecida e encontrar o caminho de volta para casa.",
+                rating: 4,
+                icon: "🐱",
+                developer: "BlueTwelve Studio",
+                publisher: "Annapurna Interactive",
+                releaseDate: "2022",
+                platforms: "PC, PlayStation",
+                buyLink: "https://store.steampowered.com/app/1332010/Stray/",
+                reqMinimo: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i5-2300 ou AMD FX-6350",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 650 Ti",
+                    armazenamento: "10 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11 64-bit",
+                    processador: "Intel Core i5-8400 ou AMD Ryzen 5 2600",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 780",
+                    armazenamento: "10 GB SSD"
+                },
+                caracteristicas: [
+                    "Jogue como um gato realista",
+                    "Mundo cyberpunk atmosférico",
+                    "Puzzles ambientais",
+                    "História emocionante",
+                    "Gráficos lindos e detalhados"
+                ]
+            },
+            {
+                id: 15,
+                title: "Starfield",
+                genre: "RPG/Ficção Científica",
+                category: "rpg",
+                description: "Explore a galáxia, descubra planetas e construa o seu destino entre as estrelas.",
+                fullDescription: "Starfield é o primeiro novo universo da Bethesda Game Studios em mais de 25 anos. Neste RPG de próxima geração ambientado entre as estrelas, crie o seu personagem e explore com liberdade sem precedentes.",
+                rating: 4,
+                icon: "🚀",
+                developer: "Bethesda Game Studios",
+                publisher: "Bethesda Softworks",
+                releaseDate: "2023",
+                platforms: "PC, Xbox",
+                buyLink: "https://store.steampowered.com/app/1716740/Starfield/",
+                reqMinimo: {
+                    so: "Windows 10 versão 22H2",
+                    processador: "AMD Ryzen 5 2600X, Intel Core i7-6800K",
+                    memoria: "16 GB RAM",
+                    grafica: "AMD Radeon RX 5700, NVIDIA GeForce 1070 Ti",
+                    armazenamento: "125 GB SSD"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11",
+                    processador: "AMD Ryzen 5 3600X, Intel i5-10600K",
+                    memoria: "16 GB RAM",
+                    grafica: "AMD Radeon RX 6800 XT, NVIDIA GeForce RTX 2080",
+                    armazenamento: "125 GB SSD"
+                },
+                caracteristicas: [
+                    "Mais de 1000 planetas exploráveis",
+                    "Liberdade total de exploração espacial",
+                    "Sistema de construção de naves",
+                    "História épica de ficção científica",
+                    "Gráficos de próxima geração"
+                ]
+            },
+            {
+                id: 16,
+                title: "Baldur's Gate 3",
+                genre: "RPG",
+                category: "rpg",
+                description: "RPG de fantasia épico baseado em D&D com escolhas que moldam o mundo.",
+                fullDescription: "Baldur's Gate 3 é um RPG de próxima geração da série Baldur's Gate. Reúna o seu grupo, regresse aos Forgotten Realms e embarque numa história de companheirismo e traição, sacrifício e sobrevivência.",
+                rating: 5,
+                icon: "🎲",
+                developer: "Larian Studios",
+                publisher: "Larian Studios",
+                releaseDate: "2023",
+                platforms: "PC, PlayStation, Xbox",
+                buyLink: "https://store.steampowered.com/app/1086940/Baldurs_Gate_3/",
+                reqMinimo: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel I5 4690 ou AMD FX 8350",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GTX 970 ou AMD RX 480",
+                    armazenamento: "150 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11 64-bit",
+                    processador: "Intel i7 8700K ou AMD r5 3600",
+                    memoria: "16 GB RAM",
+                    grafica: "NVIDIA 2060 SUPER ou AMD 5700 XT",
+                    armazenamento: "150 GB SSD"
+                },
+                caracteristicas: [
+                    "Baseado nas regras de D&D 5ª Edição",
+                    "Liberdade de escolha total",
+                    "Multiplayer cooperativo até 4 jogadores",
+                    "História profunda e ramificada",
+                    "Gráficos e cinematics deslumbrantes"
+                ]
+            },
+            {
+                id: 17,
+                title: "Call of Duty: Modern Warfare",
+                genre: "Ação/Tiro",
+                category: "acao",
+                description: "Ação militar intensa em missões pelo mundo inteiro.",
+                fullDescription: "Call of Duty: Modern Warfare é um FPS de ação e combate tático que reimagina a icónica série Modern Warfare. Experimente a ação definitiva com a campanha definitiva, multiplayer e o modo cooperativo Special Ops.",
+                rating: 4,
+                icon: "💣",
+                developer: "Infinity Ward",
+                publisher: "Activision",
+                releaseDate: "2019",
+                platforms: "PC, PlayStation, Xbox",
+                buyLink: "https://store.steampowered.com/app/1938090/Call_of_Duty_Modern_Warfare_II/",
+                reqMinimo: {
+                    so: "Windows 7 64-Bit ou posterior",
+                    processador: "Intel Core i3-4340 ou AMD FX-6300",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 670 ou AMD Radeon HD 7950",
+                    armazenamento: "175 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10 64-Bit",
+                    processador: "Intel Core i5-2500K ou AMD Ryzen R5 1600X",
+                    memoria: "12 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 970 ou AMD Radeon R9 390",
+                    armazenamento: "175 GB SSD"
+                },
+                caracteristicas: [
+                    "Campanha cinematográfica emocionante",
+                    "Multiplayer tático e intenso",
+                    "Modo cooperativo Special Ops",
+                    "Sistema Gunsmith de personalização",
+                    "Gráficos realistas de última geração"
+                ]
+            },
+            {
+                id: 18,
+                title: "Fortnite",
+                genre: "Battle Royale",
+                category: "acao",
+                description: "O battle royale gratuito mais popular com construção e ação frenética.",
+                fullDescription: "Fortnite é o jogo gratuito multijogador onde você e os seus amigos podem lutar para serem os últimos em pé ou colaborar para criar o mundo dos seus sonhos.",
+                rating: 4,
+                icon: "🪂",
+                developer: "Epic Games",
+                publisher: "Epic Games",
+                releaseDate: "2017",
+                platforms: "PC, PlayStation, Xbox, Nintendo Switch, Mobile",
+                buyLink: "https://www.fortnite.com/",
+                reqMinimo: {
+                    so: "Windows 7/8/10 64-bit",
+                    processador: "Core i3-3225 3.3 GHz",
+                    memoria: "8 GB RAM",
+                    grafica: "Intel HD 4000",
+                    armazenamento: "30 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10 64-bit",
+                    processador: "Core i5-7300U 3.5 GHz",
+                    memoria: "16 GB RAM",
+                    grafica: "NVIDIA GTX 960 ou AMD R9 280",
+                    armazenamento: "30 GB SSD"
+                },
+                caracteristicas: [
+                    "Battle Royale 100 jogadores",
+                    "Sistema de construção único",
+                    "Eventos ao vivo épicos",
+                    "Constantes atualizações e temporadas",
+                    "Cross-play entre todas as plataformas"
+                ]
+            }
+        ];
+
+        let usersDatabase = {};
+        let currentUser = null;
+        let favorites = [];
+        let currentFilter = 'all';
+        let currentPage = 'home';
+
+        function switchForm(type) {
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById(type + 'Form').classList.add('active');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showNotification('❌ Por favor, preencha todos os campos!', 'error');
+                return;
+            }
+            
+            if (usersDatabase[email] && usersDatabase[email].password === password) {
+                currentUser = {
+                    name: usersDatabase[email].name,
+                    email: email
+                };
+                
+                // Load user favorites
+                favorites = usersDatabase[email].favorites || [];
+                
+                showUserProfile(currentUser.name);
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('mainContent').classList.add('active');
+                
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+                
+                showNotification('✅ Login realizado com sucesso! Bem-vindo(a), ' + currentUser.name + '!', 'success');
+                renderFeaturedGames();
+            } else {
+                showNotification('❌ Email ou palavra-passe incorretos! Registe-se primeiro se não tem conta.', 'error');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!name || !email || !password || !confirmPassword) {
+                showNotification('❌ Por favor, preencha todos os campos!', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showNotification('❌ As palavras-passe não coincidem!', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showNotification('❌ A palavra-passe deve ter pelo menos 6 caracteres!', 'error');
+                return;
+            }
+
+            if (usersDatabase[email]) {
+                showNotification('❌ Este email já está registado! Faça login.', 'error');
+                return;
+            }
+
+            usersDatabase[email] = { name, password, favorites: [] };
+
+            currentUser = { name, email };
+            favorites = [];
+            
+            showUserProfile(name);
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainContent').classList.add('active');
+            
+            document.getElementById('registerName').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            
+            showNotification('✅ Conta criada com sucesso! Bem-vindo(a), ' + name + '!', 'success');
+            renderFeaturedGames();
+        }
+
+        function showUserProfile(name) {
+            document.getElementById('userName').textContent = '👤 ' + name;
+        }
+
+        function logout() {
+            // Save favorites before logout
+            if (currentUser && usersDatabase[currentUser.email]) {
+                usersDatabase[currentUser.email].favorites = favorites;
+            }
+            
+            currentUser = null;
+            favorites = [];
+            
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('mainContent').classList.remove('active');
+            
+            showNotification('👋 Logout realizado com sucesso!', 'success');
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + 'Page').classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === page) {
+                    link.classList.add('active');
+                }
+            });
+            
+            currentPage = page;
+            
+            if (page === 'home') {
+                renderFeaturedGames();
+            } else if (page === 'games') {
+                renderGames(games);
+            } else if (page === 'favorites') {
+                renderFavorites();
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        function showGameDetails(gameId) {
+            const game = games.find(g => g.id === gameId);
+            if (!game) return;
+
+            const isFavorited = favorites.includes(gameId);
+            const favoriteButtonText = isFavorited ? '💔 Remover dos Favoritos' : '❤️ Adicionar aos Favoritos';
+            const favoriteButtonClass = isFavorited ? 'action-btn secondary favorited' : 'action-btn secondary';
+
+            const content = document.getElementById('gameDetailsContent');
+            content.innerHTML = `
+                <button class="back-btn" onclick="showPage('games')">← Voltar aos Jogos</button>
+                
+                <div class="game-header">
+                    <div class="game-showcase">
+                        <div class="main-image">${game.icon}</div>
+                        <div class="thumbnail-gallery">
+                            <div class="thumbnail">${game.icon}</div>
+                            <div class="thumbnail">🎮</div>
+                            <div class="thumbnail">📸</div>
+                            <div class="thumbnail">🖼️</div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-details-info">
+                        <h1>${game.title}</h1>
+                        <div class="game-meta">
+                            <div class="meta-item">
+                                <span>📅</span>
+                                <span>${game.releaseDate}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>🎯</span>
+                                <span>${game.genre}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>🎮</span>
+                                <span>${game.platforms}</span>
+                            </div>
+                        </div>
+                        <div class="game-rating" style="font-size: 1.8rem;">
+                            ${'★'.repeat(game.rating)}${'☆'.repeat(5 - game.rating)}
+                        </div>
+                        <p>${game.fullDescription}</p>
+                        <div class="action-buttons">
+                            <button class="action-btn primary" onclick="window.open('${game.buyLink}', '_blank')">
+                                🛒 Comprar Jogo
+                            </button>
+                            <button class="${favoriteButtonClass}" onclick="toggleFavorite(${game.id})">
+                                ${favoriteButtonText}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-sections">
+                    <div>
+                        <div class="info-card">
+                            <h2>Sobre o Jogo</h2>
+                            <h3>Características Principais</h3>
+                            <ul>
+                                ${game.caracteristicas.map(c => `<li>✓ ${c}</li>`).join('')}
+                            </ul>
+                            
+                            <h3>Informações do Desenvolvedor</h3>
+                            <ul>
+                                <li>🏢 <strong>Desenvolvedor:</strong> ${game.developer}</li>
+                                <li>📦 <strong>Editora:</strong> ${game.publisher}</li>
+                                <li>📅 <strong>Data de Lançamento:</strong> ${game.releaseDate}</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-card reviews-section">
+                            <h2>Avaliações da Comunidade</h2>
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <span class="reviewer-name">João Silva</span>
+                                    <div class="game-rating">★★★★★</div>
+                                </div>
+                                <p class="review-text">Jogo incrível! A história é envolvente e os gráficos são de tirar o fôlego. Recomendo totalmente!</p>
+                            </div>
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <span class="reviewer-name">Maria Santos</span>
+                                    <div class="game-rating">★★★★☆</div>
+                                </div>
+                                <p class="review-text">Muito bom, mas poderia ter mais conteúdo. No geral, vale muito a pena jogar!</p>
+                            </div>
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <span class="reviewer-name">Pedro Costa</span>
+                                    <div class="game-rating">★★★★★</div>
+                                </div>
+                                <p class="review-text">Obra-prima absoluta! Um dos melhores jogos que já joguei. Obrigatório para qualquer jogador!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="info-card">
+                            <h2>Requisitos do Sistema</h2>
+                            <div class="requirement-grid">
+                                <div class="req-column">
+                                    <h4>Mínimos</h4>
+                                    <div class="req-item">
+                                        <span class="req-label">Sistema Operativo:</span>
+                                        <span class="req-value">${game.reqMinimo.so}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Processador:</span>
+                                        <span class="req-value">${game.reqMinimo.processador}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Memória:</span>
+                                        <span class="req-value">${game.reqMinimo.memoria}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Gráficos:</span>
+                                        <span class="req-value">${game.reqMinimo.grafica}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Armazenamento:</span>
+                                        <span class="req-value">${game.reqMinimo.armazenamento}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="req-column">
+                                    <h4>Recomendados</h4>
+                                    <div class="req-item">
+                                        <span class="req-label">Sistema Operativo:</span>
+                                        <span class="req-value">${game.reqRecomendado.so}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Processador:</span>
+                                        <span class="req-value">${game.reqRecomendado.processador}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Memória:</span>
+                                        <span class="req-value">${game.reqRecomendado.memoria}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Gráficos:</span>
+                                        <span class="req-value">${game.reqRecomendado.grafica}</span>
+                                    </div>
+                                    <div class="req-item">
+                                        <span class="req-label">Armazenamento:</span>
+                                        <span class="req-value">${game.reqRecomendado.armazenamento}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h2>Plataformas Disponíveis</h2>
+                            <ul>
+                                ${game.platforms.split(',').map(p => `<li>🎮 ${p.trim()}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            showPage('gameDetails');
+        }
+
+        function toggleFavorite(gameId) {
+            const index = favorites.indexOf(gameId);
+            
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showNotification('💔 Jogo removido dos favoritos!', 'success');
+            } else {
+                favorites.push(gameId);
+                showNotification('❤️ Jogo adicionado aos favoritos!', 'success');
+            }
+            
+            // Save to user database
+            if (currentUser && usersDatabase[currentUser.email]) {
+                usersDatabase[currentUser.email].favorites = favorites;
+            }
+            
+            // Refresh current view
+            showGameDetails(gameId);
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById('favoritesGrid');
+            grid.innerHTML = '';
+            
+            if (favorites.length === 0) {
+                const section = document.querySelector('#favoritesPage .search-section');
+                section.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💔</div>
+                        <h2>Nenhum favorito ainda</h2>
+                        <p>Adicione jogos aos seus favoritos para vê-los aqui!</p>
+                        <button class="cta-btn primary" onclick="showPage('games')" style="margin-top: 2rem;">Explorar Jogos</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Restore the grid if it was replaced
+            const section = document.querySelector('#favoritesPage .search-section');
+            section.innerHTML = '<div class="games-grid" id="favoritesGrid"></div>';
+            const newGrid = document.getElementById('favoritesGrid');
+            
+            const favoriteGames = games.filter(game => favorites.includes(game.id));
+            favoriteGames.forEach(game => {
+                newGrid.appendChild(createGameCard(game));
+            });
+        }
+
+        function renderFeaturedGames() {
+            const featured = games.slice(0, 6);
+            const grid = document.getElementById('featuredGames');
+            grid.innerHTML = '';
+            
+            featured.forEach(game => {
+                grid.appendChild(createGameCard(game));
+            });
+        }
+
+        function renderGames(gamesToRender) {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = '';
+            
+            gamesToRender.forEach(game => {
+                grid.appendChild(createGameCard(game));
+            });
+        }
+
+        function createGameCard(game) {
+            const card = document.createElement('div');
+            card.className = 'game-card';
+            card.onclick = () => showGameDetails(game.id);
+            
+            const stars = '★'.repeat(game.rating) + '☆'.repeat(5 - game.rating);
+            
+            card.innerHTML = `
+                <div class="game-image">${game.icon}</div>
+                <div class="game-info">
+                    <h3 class="game-title">${game.title}</h3>
+                    <span class="game-genre">${game.genre}</span>
+                    <p class="game-description">${game.description}</p>
+                    <div class="game-rating">
+                        ${stars.split('').map(s => `<span class="star">${s}</span>`).join('')}
+                    </div>
+                    <button class="view-btn">Ver Detalhes Completos</button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function filterGames(category) {
+            currentFilter = category;
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const filtered = category === 'all' 
+                ? games 
+                : games.filter(game => game.category === category);
+            
+            renderGames(filtered);
+        }
+
+        function searchGames() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = games.filter(game => 
+                game.title.toLowerCase().includes(searchTerm) ||
+                game.description.toLowerCase().includes(searchTerm) ||
+                game.genre.toLowerCase().includes(searchTerm) ||
+                game.fullDescription.toLowerCase().includes(searchTerm)
+            );
+            renderGames(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchGames();
+            }
+        });
+
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification ' + type;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        function handleContactForm(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('contactName').value;
+            const email = document.getElementById('contactEmail').value;
+            const subject = document.getElementById('contactSubject').value;
+            const message = document.getElementById('contactMessage').value;
+            
+            showNotification('✅ Mensagem enviada com sucesso! Entraremos em contacto em breve.', 'success');
+            
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactEmail').value = '';
+            document.getElementById('contactSubject').value = '';
+            document.getElementById('contactMessage').value = '';
+        }
+    </script>
+</body>
+</html> {
+                    so: "Windows 10",
+                    processador: "Intel Core i5-3570K ou AMD FX-8310",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 970 ou AMD Radeon RX 470",
+                    armazenamento: "70 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10",
+                    processador: "Intel Core i7-4790 ou AMD Ryzen 3 3200G",
+                    memoria: "16 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 1060 ou AMD Radeon R9 Fury",
+                    armazenamento: "70 GB SSD"
+                },
+                caracteristicas: [
+                    "Mundo aberto vasto e imersivo",
+                    "História profunda e ramificada",
+                    "Sistema de customização extensivo",
+                    "Combate dinâmico e variado",
+                    "Gráficos de última geração com Ray Tracing"
+                ]
+            },
+            {
+                id: 2,
+                title: "The Witcher 3",
+                genre: "RPG",
+                category: "rpg",
+                description: "Embarque numa jornada épica como Geralt de Rívia, um caçador de monstros profissional.",
+                fullDescription: "The Witcher 3: Wild Hunt é um RPG de ação e aventura em mundo aberto baseado na saga literária de Andrzej Sapkowski. Você é Geralt de Rívia, caçador de monstros mercenário, e está à procura da criança da profecia num vasto mundo aberto repleto de cidades mercantes, ilhas de piratas vikings, cavernas e passagens perigosas nas montanhas.",
+                rating: 5,
+                icon: "⚔️",
+                developer: "CD Projekt Red",
+                publisher: "CD Projekt",
+                releaseDate: "2015",
+                platforms: "PC, PlayStation, Xbox, Nintendo Switch",
+                buyLink: "https://store.steampowered.com/app/292030/The_Witcher_3_Wild_Hunt/",
+                reqMinimo: {
+                    so: "Windows 7 64-bit",
+                    processador: "Intel Core i5-2500K ou AMD Phenom II X4 940",
+                    memoria: "6 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 660 ou AMD Radeon HD 7870",
+                    armazenamento: "50 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i7-3770 ou AMD FX-8350",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 770 ou AMD Radeon R9 290",
+                    armazenamento: "50 GB SSD"
+                },
+                caracteristicas: [
+                    "Mundo aberto com mais de 100 horas de conteúdo",
+                    "Sistema de combate tático",
+                    "Escolhas morais com consequências",
+                    "Gráficos deslumbrantes",
+                    "História envolvente e personagens memoráveis"
+                ]
+            },
+            {
+                id: 3,
+                title: "Grand Theft Auto V",
+                genre: "Ação/Aventura",
+                category: "acao",
+                description: "Viva a vida criminosa em Los Santos, a cidade mais vibrante e perigosa de sempre.",
+                fullDescription: "Grand Theft Auto V para PC oferece aos jogadores a opção de explorar o premiado mundo de Los Santos e Blaine County em resoluções de até 4K e superior, assim como a possibilidade de experimentar o jogo a 60 frames por segundo.",
+                rating: 5,
+                icon: "🚗",
+                developer: "Rockstar North",
+                publisher: "Rockstar Games",
+                releaseDate: "2013",
+                platforms: "PC, PlayStation, Xbox",
+                buyLink: "https://store.steampowered.com/app/271590/Grand_Theft_Auto_V/",
+                reqMinimo: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core 2 Quad CPU Q6600 ou AMD Phenom 9850",
+                    memoria: "4 GB RAM",
+                    grafica: "NVIDIA 9800 GT ou AMD HD 4870",
+                    armazenamento: "72 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i5 3470 ou AMD X8 FX-8350",
+                    memoria: "8 GB RAM",
+                    grafica: "NVIDIA GTX 660 ou AMD HD 7870",
+                    armazenamento: "72 GB SSD"
+                },
+                caracteristicas: [
+                    "Mundo aberto massivo",
+                    "Três protagonistas jogáveis",
+                    "Modo online com constantes atualizações",
+                    "Missões variadas e emocionantes",
+                    "Gráficos e física realista"
+                ]
+            },
+            {
+                id: 4,
+                title: "Minecraft",
+                genre: "Aventura/Criatividade",
+                category: "aventura",
+                description: "Construa, explore e sobreviva num mundo infinito feito de blocos.",
+                fullDescription: "Minecraft é um jogo sobre colocar blocos e ir em aventuras. Explore mundos gerados aleatoriamente e construa coisas incríveis, desde a mais simples das casas aos mais grandiosos dos castelos.",
+                rating: 5,
+                icon: "🧱",
+                developer: "Mojang Studios",
+                publisher: "Microsoft",
+                releaseDate: "2011",
+                platforms: "PC, Todas as consolas, Mobile",
+                buyLink: "https://www.minecraft.net/pt-pt/store/minecraft-java-bedrock-edition-pc",
+                reqMinimo: {
+                    so: "Windows 7",
+                    processador: "Intel Core i3-3210 ou AMD A8-7600",
+                    memoria: "4 GB RAM",
+                    grafica: "Integrated: Intel HD Graphics 4000 ou AMD Radeon R5",
+                    armazenamento: "1 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10",
+                    processador: "Intel Core i5-4690 ou AMD A10-7800",
+                    memoria: "8 GB RAM",
+                    grafica: "GeForce 700 Series ou AMD Radeon Rx 200",
+                    armazenamento: "4 GB SSD"
+                },
+                caracteristicas: [
+                    "Criatividade ilimitada",
+                    "Mundos infinitos proceduralmente gerados",
+                    "Modo multijogador",
+                    "Mods e personalização extensiva",
+                    "Regular atualizações com novo conteúdo"
+                ]
+            },
+            {
+                id: 5,
+                title: "Counter-Strike 2",
+                genre: "Ação/Tiro",
+                category: "acao",
+                description: "O clássico jogo de tiro tático reinventado com gráficos de última geração.",
+                fullDescription: "Counter-Strike 2 é uma atualização gratuita para o CS:GO. Esta é a maior atualização tecnológica na história do Counter-Strike, garantindo novos recursos e atualizações para os próximos anos.",
+                rating: 5,
+                icon: "🎯",
+                developer: "Valve",
+                publisher: "Valve",
+                releaseDate: "2023",
+                platforms: "PC",
+                buyLink: "https://store.steampowered.com/app/730/CounterStrike_2/",
+                reqMinimo: {
+                    so: "Windows 10",
+                    processador: "4 hardware CPU threads",
+                    memoria: "8 GB RAM",
+                    grafica: "Video card must support Vulkan 1.3",
+                    armazenamento: "85 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11",
+                    processador: "Intel Core i5 ou AMD Ryzen 5",
+                    memoria: "16 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 1060 ou melhor",
+                    armazenamento: "85 GB SSD"
+                },
+                caracteristicas: [
+                    "Motor Source 2 de última geração",
+                    "Competitivo 5v5 tático",
+                    "Economia de jogo estratégica",
+                    "Comunidade e-sports global",
+                    "Constantes atualizações e balanceamento"
+                ]
+            },
+            {
+                id: 6,
+                title: "Elden Ring",
+                genre: "RPG/Ação",
+                category: "rpg",
+                description: "Explore as Terras Intermédias num mundo aberto épico criado por FromSoftware.",
+                fullDescription: "Elden Ring é um RPG de ação em terceira pessoa, com ambientação dark fantasy desenvolvido pela FromSoftware e publicado pela Bandai Namco Entertainment. O jogo apresenta um mundo aberto vasto com chefes desafiadores e masmorras intrincadas.",
+                rating: 5,
+                icon: "🐉",
+                developer: "FromSoftware",
+                publisher: "Bandai Namco",
+                releaseDate: "2022",
+                platforms: "PC, PlayStation, Xbox",
+                buyLink: "https://store.steampowered.com/app/1245620/ELDEN_RING/",
+                reqMinimo: {
+                    so: "Windows 10",
+                    processador: "Intel Core i5-8400 ou AMD Ryzen 3 3300X",
+                    memoria: "12 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 1060 ou AMD Radeon RX 580",
+                    armazenamento: "60 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11",
+                    processador: "Intel Core i7-8700K ou AMD Ryzen 5 3600X",
+                    memoria: "16 GB RAM",
+                    grafica: "NVIDIA GeForce GTX 1070 ou AMD Radeon RX Vega 56",
+                    armazenamento: "60 GB SSD"
+                },
+                caracteristicas: [
+                    "Mundo aberto expansivo para explorar",
+                    "Combate desafiador e recompensador",
+                    "História co-criada por George R.R. Martin",
+                    "Multiplayer cooperativo e competitivo",
+                    "Gráficos e design artístico deslumbrantes"
+                ]
+            },
+            {
+                id: 7,
+                title: "Red Dead Redemption 2",
+                genre: "Ação/Aventura",
+                category: "aventura",
+                description: "Viva a vida de um fora-da-lei no Velho Oeste americano em declínio.",
+                fullDescription: "América, 1899. Arthur Morgan e o bando Van der Linde são forçados a fugir. Com agentes federais e os melhores caçadores de recompensas no seu encalço, o bando tem de roubar, assaltar e lutar para sobreviver no impiedoso coração dos Estados Unidos.",
+                rating: 5,
+                icon: "🤠",
+                developer: "Rockstar Studios",
+                publisher: "Rockstar Games",
+                releaseDate: "2018",
+                platforms: "PC, PlayStation, Xbox",
+                buyLink: "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
+                reqMinimo: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i5-2500K ou AMD FX-6300",
+                    memoria: "8 GB RAM",
+                    grafica: "Nvidia GeForce GTX 770 ou AMD Radeon R9 280",
+                    armazenamento: "150 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i7-4770K ou AMD Ryzen 5 1500X",
+                    memoria: "12 GB RAM",
+                    grafica: "Nvidia GeForce GTX 1060 ou AMD Radeon RX 480",
+                    armazenamento: "150 GB SSD"
+                },
+                caracteristicas: [
+                    "Mundo aberto imersivo e detalhado",
+                    "História épica com personagens inesquecíveis",
+                    "Sistema de honra dinâmico",
+                    "Interações realistas com NPCs",
+                    "Gráficos fotorealísticos"
+                ]
+            },
+            {
+                id: 8,
+                title: "Valorant",
+                genre: "Ação/Tiro Tático",
+                category: "acao",
+                description: "Jogo de tiro tático 5v5 com personagens únicos e habilidades especiais.",
+                fullDescription: "VALORANT é um jogo de tiro tático 5x5 com personagens originais da Riot Games. Misturando mecânicas precisas de tiro com habilidades únicas de agentes, cria oportunidades para que o seu estilo de jogo brilhe.",
+                rating: 4,
+                icon: "🔫",
+                developer: "Riot Games",
+                publisher: "Riot Games",
+                releaseDate: "2020",
+                platforms: "PC",
+                buyLink: "https://playvalorant.com/",
+                reqMinimo: {
+                    so: "Windows 7/8/10 64-bit",
+                    processador: "Intel Core 2 Duo E8400",
+                    memoria: "4 GB RAM",
+                    grafica: "Intel HD 4000",
+                    armazenamento: "8 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10 64-bit",
+                    processador: "Intel Core i5-4460",
+                    memoria: "4 GB RAM",
+                    grafica: "GTX 1050 Ti",
+                    armazenamento: "8 GB SSD"
+                },
+                caracteristicas: [
+                    "Tiro tático competitivo 5v5",
+                    "Agentes com habilidades únicas",
+                    "Mapas estratégicos",
+                    "Sistema anti-cheat robusto (Vanguard)",
+                    "Competições e-sports globais"
+                ]
+            },
+            {
+                id: 9,
+                title: "League of Legends",
+                genre: "MOBA/Estratégia",
+                category: "estrategia",
+                description: "O MOBA mais popular do mundo com mais de 160 campeões únicos.",
+                fullDescription: "League of Legends é um jogo de estratégia em equipa onde duas equipas de cinco poderosos Campeões se enfrentam para destruir a base uma da outra. Escolha entre mais de 160 Campeões para fazer jogadas épicas.",
+                rating: 5,
+                icon: "⚡",
+                developer: "Riot Games",
+                publisher: "Riot Games",
+                releaseDate: "2009",
+                platforms: "PC, Mac",
+                buyLink: "https://www.leagueoflegends.com/",
+                reqMinimo: {
+                    so: "Windows 7, 8 ou 10",
+                    processador: "2 GHz processor",
+                    memoria: "2 GB RAM",
+                    grafica: "Shader version 2.0",
+                    armazenamento: "16 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10",
+                    processador: "3 GHz processor",
+                    memoria: "4 GB RAM",
+                    grafica: "GeForce 8800 ou equivalente",
+                    armazenamento: "16 GB SSD"
+                },
+                caracteristicas: [
+                    "Mais de 160 campeões únicos",
+                    "Constantes atualizações e patches",
+                    "Competição e-sports mundial",
+                    "Jogo gratuito com compras cosméticas",
+                    "Comunidade global massiva"
+                ]
+            },
+            {
+                id: 10,
+                title: "Forza Horizon 5",
+                genre: "Corrida",
+                category: "corrida",
+                description: "Corridas de alta velocidade pelo México com centenas de carros incríveis.",
+                fullDescription: "A sua aventura Horizon definitiva espera-o! Explore os vibrantes e sempre em evolução mundos abertos de paisagens em constante mudança com centenas dos melhores carros do mundo.",
+                rating: 5,
+                icon: "🏎️",
+                developer: "Playground Games",
+                publisher: "Xbox Game Studios",
+                releaseDate: "2021",
+                platforms: "PC, Xbox",
+                buyLink: "https://store.steampowered.com/app/1551360/Forza_Horizon_5/",
+                reqMinimo: {
+                    so: "Windows 10 versão 1909",
+                    processador: "Intel i5-4460 ou AMD Ryzen 3 1200",
+                    memoria: "8 GB RAM",
+                    grafica: "NVidia GTX 970 ou AMD RX 470",
+                    armazenamento: "110 GB"
+                },
+                reqRecomendado: {
+                    so: "Windows 10/11",
+                    processador: "Intel i5-8400 ou AMD Ryzen 5 1500X",
+                    memoria: "16 GB RAM",
+                    grafica: "NVidia GTX 1070 ou AMD RX 590",
+                    armazenamento: "110 GB SSD"
+                },
+                caracteristicas: [
+                    "Mapa massivo do México",
+                    "Mais de 500 carros licenciados",
+                    "Gráficos fotorealísticos",
+                    "Multiplayer online robusto",
+                    "Estações do ano dinâmicas"
+                ]
+            },
+            {
+                id: 11,
+                title: "FIFA 24",
+                genre: "Desporto",
+                category: "desporto",
+                description: "O simulador de futebol mais realista com todos os clubes e ligas oficiais.",
+                fullDescription: "EA SPORTS FC 24 é uma nova era para O Jogo de Todos. Mais de 19.000 jogadores totalmente licenciados, mais de 700 equipas e mais de 30 ligas jogando juntas em experiências de futebol mais autênticas.",
+                rating: 4,
+                icon: "⚽",
+                developer: "EA Sports",
+                publisher: "Electronic Arts",
+                releaseDate: "2023",
+                platforms: "PC, PlayStation, Xbox, Nintendo Switch",
+                buyLink: "https://store.steampowered.com/app/2195250/EA_SPORTS_FC_24/",
+                reqMinimo:
